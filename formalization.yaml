@@ -1,0 +1,57 @@
+version: "v0.4"
+project:
+  name: "Proof of the Brualdi–Cao–Goldwasser conjecture on zeros of permutation forcing matrices"
+  description: >-
+    Lean proof of Conjecture 1.2 of R. A. Brualdi, L. Cao and J. L. Goldwasser,
+    "Permutation forcing (0,1)-matrices" (Australas. J. Combin. 95(2), 2026):
+    for all 2 <= k <= n, every n by n (0,1)-matrix with nonzero permanent such that
+    every permutation matrix below it contains an increasing subsequence of length k
+    has at least n(k-2) - k(k-3)/2 zeros. It is also proved that this number is
+    attained for all 2 <= k <= n.
+  authors: ["Andreas Haberl", "Jakob Stegerer", "Tamás Nemes"]
+  responsible_maintainers: ["Andreas Haberl"]
+  license: "Apache-2.0"
+classification:
+  arxiv: ["math.CO"]
+  msc2020: ["05B20", "05A05", "15B34"]
+sources:
+  - title: "A proof of Brualdi–Cao–Goldwasser Conjecture 1.2"
+    type: "original-proof"
+    relationship: "other"
+    authors: ["Andreas Haberl", "Jakob Stegerer", "Tamás Nemes"]
+    note: "First presentation of the proof."
+  - title: "Permutation forcing (0,1)-matrices"
+    type: "paper"
+    relationship: "background"
+    authors: ["Richard A. Brualdi", "Lei Cao", "John L. Goldwasser"]
+    id: "https://ajc.maths.uq.edu.au/pdf/95/ajc_v95_p201.pdf"
+    location: "Australasian Journal of Combinatorics 95(2) (2026), 201-213; Conjecture 1.2"
+    note: >-
+      Source of the definitions, the conjecture and the matrices with equality. The
+      conjecture is proved there for k = 2, 3, n-1 and n.
+related_formalizations:
+  - id: "https://palomar-registry.org/entry?id=PALOMAR-2026-12-05-000067&version=1"
+    relationship: "independent"
+    note: "Concerns a different conjecture (Conjecture 3.1) of the same paper."
+status:
+  scope: "Conjecture 1.2 for all 2 <= k <= n, and sharpness of the bound."
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms: ["propext", "Classical.choice", "Quot.sound"]
+automation:
+  methods:
+    - method: "agent"
+      models: ["Claude (Anthropic)"]
+  notes: "The proof and the Lean code were generated with AI, directed by the authors."
+fidelity:
+  divergences: >-
+    Matrices are Boolean functions, nonzero permanent is stated as the existence of a
+    permutation supported by the matrix, and the bound is evaluated in the integers.
+review:
+  status: "unchecked"
+alignment:
+  statements:
+    - source: "Brualdi, Cao and Goldwasser, Conjecture 1.2"
+      lean: "BCGConjecture.conjecture_1_2"
+      module: "Solution"
+      status: "proved"
