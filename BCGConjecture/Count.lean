@@ -2,12 +2,17 @@ module
 
 public import Mathlib
 
+/-!
+# Counting: double counting of independent sets, and estimates for binomial coefficients
+-/
+
 @[expose] public section
 
 open Finset
 
 namespace BCGConjecture
 
+/-- double counting of pairs (vertex of `X`, `a`-subset of `Y` without neighbours of the vertex) -/
 theorem double_count (R : ℕ → ℕ → Prop) (X Y : Finset ℕ) (r a s : ℕ)
     (h1 : ∀ x ∈ X, ∃ T ⊆ Y, r ≤ T.card ∧ ∀ y ∈ T, ¬ R x y)
     (h2 : ∀ C ⊆ Y, C.card = a → ∀ X' ⊆ X, (∀ x ∈ X', ∀ y ∈ C, ¬ R x y) → X'.card ≤ s) :
@@ -32,6 +37,7 @@ theorem double_count (R : ℕ → ℕ → Prop) (X Y : Finset ℕ) (r a s : ℕ)
     exact h2 C h5 h6 _ (filter_subset _ _) fun x hx => (mem_filter.mp hx).2
   omega
 
+/-- quotients of binomial coefficients, factor by factor -/
 theorem choose_ratio (m z a : ℕ) (r s : ℕ → ℝ) (haz : a ≤ m) (hmz : m ≤ z) (hs : ∀ i < a, 0 ≤ s i)
     (h : ∀ i < a, ((z : ℝ) - i) * s i ≤ (m - i) * r i) :
     (z.choose a : ℝ) * ∏ i ∈ range a, s i ≤ m.choose a * ∏ i ∈ range a, r i := by
@@ -55,6 +61,7 @@ theorem choose_ratio (m z a : ℕ) (r s : ℕ → ℝ) (haz : a ≤ m) (hmz : m 
     _ = (m.choose a : ℝ) * (∏ i ∈ range a, r i) * a.factorial := by
         rw [prod_mul_distrib, ← key m haz]; ring
 
+/-- the same with one bound for all factors -/
 theorem choose_ratio_const (m z a : ℕ) (u : ℝ) (hu : 0 ≤ u) (haz : a ≤ m) (hmz : m ≤ z)
     (h : ((z : ℝ) - a + 1) * u ≤ m - a + 1) : (z.choose a : ℝ) * u ^ a ≤ m.choose a := by
   rcases Nat.eq_zero_or_pos a with rfl | ha
@@ -71,6 +78,7 @@ theorem choose_ratio_const (m z a : ℕ) (u : ℝ) (hu : 0 ≤ u) (haz : a ≤ m
     nlinarith)
   simpa using this
 
+/-- `(1 - 1/(a-c))^a` increases with `a` -/
 theorem pow_step (c : ℝ) (hc : 0 ≤ c) (a : ℕ) (ha : 1 < (a : ℝ) - c) :
     (1 - 1 / ((a : ℝ) - c)) ^ a ≤ (1 - 1 / (((a + 1 : ℕ) : ℝ) - c)) ^ (a + 1) := by
   obtain ⟨θ, hθ⟩ : ∃ θ : ℝ, θ = (a : ℝ) - c := ⟨_, rfl⟩
@@ -115,6 +123,8 @@ theorem pow_mono (c : ℝ) (hc : 0 ≤ c) (a₀ : ℕ) (h0 : 1 < (a₀ : ℝ) - 
     refine ih.trans (pow_step c hc a ?_)
     have : (a₀ : ℝ) ≤ a := by exact_mod_cast ha
     linarith
+
+/-! ### the counting step for a high row that misses high columns -/
 
 section low
 
@@ -213,6 +223,7 @@ theorem low_a4 (ha : 4 ≤ a) (hz : ((a : ℝ) - 1) * (p + 3) ≤ z + 3) (hX : 8
     have := key (1 / 4) (le_trans (by norm_num) h2)
     linarith
 
+/-- the contradiction in this counting step -/
 theorem low_count (ha : 3 ≤ a) (hz : ((a : ℝ) - 1) * (p + 3) ≤ z + 3) (hz3 : a = 3 → 2 * p + 5 ≤ z)
     (hM : (2 * (a : ℝ) - 1) * (p + 3) ≤ 2 * M + 2) (hK : (K : ℝ) * (M + 1 - p - a) ≤ p * M) (hX : M ≤ X + K)
     (hc : X * (z - p).choose a ≤ (a - 2) * z.choose a) : False := by
@@ -251,10 +262,13 @@ theorem low_count (ha : 3 ≤ a) (hz : ((a : ℝ) - 1) * (p + 3) ≤ z + 3) (hz3
 
 end low
 
+/-! ### the last counting step (`a ≥ 3`) -/
+
 section final
 
 variable {q a μ N y u : ℕ}
 
+/-- lower bound for `y` -/
 theorem y_bound (ha : 3 ≤ a) (hN : a * (q + 1) + 1 ≤ N) (hu : u * (N + 1) ≤ q * N + u * (q + a)) (hy : N ≤ y + u) :
     ((a : ℝ) * q + a + 1) * ((a - 2) * q + 2) ≤ y * ((a - 1) * q + 2) := by
   have ha' : (3 : ℝ) ≤ a := by exact_mod_cast ha
@@ -285,6 +299,7 @@ theorem y_bound (ha : 3 ≤ a) (hN : a * (q + 1) + 1 ≤ N) (hu : u * (N + 1) �
       = (a * (q + 1) + 1) * w₀ - (q * w₀ + q * (q + a - 1)) := by rw [hw₀]; ring
   rw [e]; linarith
 
+/-- lower bound for `μ` when `a ≥ 4` -/
 theorem mu_low (hq : 1 ≤ q) (ha : 4 ≤ a) (hμ : q + 4 ≤ μ) (hN : a * (q + 1) + 1 ≤ N)
     (hM : N * μ ≤ (μ + q) * (μ + q - 1)) : (a : ℝ) * q + a + 2 < μ + 3 * q := by
   have ha' : (4 : ℝ) ≤ a := by exact_mod_cast ha
@@ -383,6 +398,7 @@ theorem final_a4 (hq : 1 ≤ q) (hμ : q + 7 ≤ μ) (hy : ((4 : ℝ) * q + 4 + 
     positivity
   nlinarith
 
+/-- lower bounds for `q` and `μ` when `a ≥ 5` -/
 theorem a5_mu (hq : 1 ≤ q) (ha : 5 ≤ a) (hμ : q + 4 ≤ μ) (hN : a * (q + 1) + 1 ≤ N)
     (hM : N * μ ≤ (μ + q) * (μ + q - 1)) (hh : μ + q + 1 ≤ a * (q + 1)) :
     3 ≤ q ∧ 2 * (((a : ℝ) - 2) * q + a + 2) - q + 1 < 2 * (μ : ℝ) := by
@@ -424,6 +440,7 @@ theorem a5_mu (hq : 1 ≤ q) (ha : 5 ≤ a) (hμ : q + 4 ≤ μ) (hN : a * (q + 
   have h7 : (r - 1) / 2 * (2 * r) < (r - 1) / 2 * m := mul_lt_mul_of_pos_left hμ2 (by linarith)
   linarith [show (r - 1) / 2 * (2 * r) = r * (r - 1) by ring]
 
+/-- lower bound for `y` when `a ≥ 5` -/
 theorem a5_y (hq : 1 ≤ q) (ha : 5 ≤ a)
     (hy : ((a : ℝ) * q + a + 1) * ((a - 2) * q + 2) ≤ y * ((a - 1) * q + 2)) :
     (15 / 16 : ℝ) * (q + 1) * (a - 1) ≤ y := by
@@ -452,6 +469,7 @@ theorem a5_y (hq : 1 ≤ q) (ha : 5 ≤ a)
       _ = _ := by ring
   exact le_of_mul_le_mul_right h8 (by linarith)
 
+/-- lower bound for the quotient of the binomial coefficients when `a ≥ 5` -/
 theorem a5_fac (hq : 3 ≤ q) (ha : 5 ≤ a)
     (h4 : 2 * (((a : ℝ) - 2) * q + a + 2) - q + 1 < 2 * (μ : ℝ)) (c : ℝ) (hc1 : c ≤ 3 / 2)
     (hc2 : (3 / 2 - c) * q ≤ 3) :
@@ -514,6 +532,7 @@ theorem final_a5 (hq : 1 ≤ q) (ha : 5 ≤ a) (hμ : q + 4 ≤ μ) (hN : a * (q
     exact a5_concl ha hpos hy2 hc' (3 / 2) ((5 / 7) ^ 5) (by norm_num) (by norm_num)
       (hfac _ (by norm_num) (by norm_num)) (by norm_num) (by norm_num) (by norm_num; linarith)
 
+/-- the contradiction at the end of the proof -/
 theorem final_count (hq : 1 ≤ q) (ha : 3 ≤ a) (hμ : q + 4 ≤ μ) (hN : a * (q + 1) + 1 ≤ N)
     (hM : N * μ ≤ (μ + q) * (μ + q - 1)) (hh : μ + q + 1 ≤ a * (q + 1))
     (hu : u * (N + 1) ≤ q * N + u * (q + a)) (hy : N ≤ y + u)

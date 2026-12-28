@@ -2,6 +2,10 @@ module
 
 public import BCGConjecture.Complete
 
+/-!
+# The end of the proof
+-/
+
 @[expose] public section
 
 open Finset
@@ -33,6 +37,7 @@ theorem pos_right {x y : ℤ} (hx : 0 ≤ x) (h : 0 < x * y) : 0 < y := by
   have := mul_nonpos_of_nonneg_of_nonpos hx (not_lt.mp hc)
   linarith
 
+/-- the estimate `small_arith`, the case `h₀ = 2q + 4` -/
 theorem small1 (hκ : q + 1 ≤ κ) (hq : 1 ≤ q) (he0 : 0 ≤ e)
     (he : (2 * q + 4) * (N - (2 * q + 4) + 1) ≤ e) (heq : e ≤ q * N) :
     (κ + 1) * N + (q * N - e) ≤ (κ + 4) * (q + 1) * (κ + 1) := by
@@ -43,6 +48,7 @@ theorem small1 (hκ : q + 1 ≤ κ) (hq : 1 ≤ q) (he0 : 0 ≤ e)
   have h5 : 0 ≤ (q + 1) * (κ * κ + κ - 4 * q) := mul_nonneg (by linarith) h4
   linarith [show (κ + 4) * (q + 1) * (κ + 1) = (κ + 1 + q) * (4 * q + 4) + (q + 1) * (κ * κ + κ - 4 * q) by ring]
 
+/-- the estimate `small_arith`, the case `h₀ = h`, `t ≥ q` -/
 theorem small2 (hκ : q + 1 ≤ κ) (hq : 1 ≤ q) (hh : 2 * q + 4 ≤ h) (htq : q ≤ t)
     (he : h * (t + 1) ≤ e) (heq : e ≤ q * (h + t)) :
     (κ + 1) * (h + t) + (q * (h + t) - e) ≤ (κ + 4) * (q + 1) * (κ + 1) := by
@@ -75,6 +81,7 @@ theorem small2 (hκ : q + 1 ≤ κ) (hq : 1 ≤ q) (hh : 2 * q + 4 ≤ h) (htq :
     show q * (s + q - 1) * (κ + 1 - s) + s * ((κ + 1 + q) * (s + q - 1)) = (s + q - 1) * (q + s) * (κ + 1) by ring,
     show s * ((κ + 4) * (q + 1) * (κ + 1)) = (κ + 4) * (q + 1) * s * (κ + 1) by ring]
 
+/-- the estimate `small_arith`, the case `h₀ = h`, `t ≤ q - 1` -/
 theorem small3 (hκ : q + 1 ≤ κ) (hq : 1 ≤ q) (htq : t ≤ q - 1)
     (he : h * (t + 1) ≤ e) (hc : h ≤ κ * (2 * t - κ - 1)) :
     (κ + 1) * (h + t) + (q * (h + t) - e) ≤ (κ + 4) * (q + 1) * (κ + 1) := by
@@ -101,6 +108,7 @@ theorem small3 (hκ : q + 1 ≤ κ) (hq : 1 ≤ q) (htq : t ≤ q - 1)
   linarith [show (κ + 4) * (q + 1) * (κ + 1) = κ * (2 * q - κ - 3) * (κ + 1) + 2 * (κ + 1) * q
     + (κ * κ + 4 * κ + 4 - κ * q + 2 * q) * (κ + 1) by ring]
 
+/-- upper bound for the number of low columns, for integers -/
 theorem small_arith (hκ : q + 1 ≤ κ) (hq : 1 ≤ q) (h0 : 2 * q + 4 ≤ h₀) (hh : h₀ ≤ h)
     (he : h₀ * (h + t - h₀ + 1) ≤ e) (he0 : 0 ≤ e) (heq : e ≤ q * (h + t))
     (hc : h * (t + 1) ≤ e → h ≤ κ * (2 * t - κ - 1)) :
@@ -124,6 +132,7 @@ theorem small_arith (hκ : q + 1 ≤ κ) (hq : 1 ≤ q) (h0 : 2 * q + 4 ≤ h₀
 
 end arith
 
+/-- sets of high rows are small if there are enough suitable low columns -/
 theorem Sp.cap (s : Sp κ g p q vX vY E A D H K) (hpm : PM E A D f f') (ha1 : 1 ≤ a) (ha : a ≤ κ + 3)
     (haV : V κ g D.card < a * ((κ : ℤ) + 1)) (hH₀ : H₀ ⊆ H)
     (hc : a ≤ ((D \ K).filter fun y => f' y ∉ Ha E D H q a).card) : H₀.card < a * (q + 1) := by
@@ -160,6 +169,7 @@ theorem Sp.cap (s : Sp κ g p q vX vY E A D H K) (hpm : PM E A D f f') (ha1 : 1 
   rw [Nat.mul_succ]
   omega
 
+/-- there is no minimal counterexample in which `H` needs many classes -/
 theorem Sp.false (s : Sp κ g p q vX vY E A D H K) (hpm : PM E A D f f') (hc : q + 2 ≤ B E H (D \ K)) : False := by
   classical
   obtain ⟨hq, H₀, hH₀, h0, hα⟩ := s.critical hpm hc
@@ -171,6 +181,7 @@ theorem Sp.false (s : Sp κ g p q vX vY E A D H K) (hpm : PM E A D f f') (hc : q
   have hq' : (1 : ℤ) ≤ q := by exact_mod_cast hq
   have h0h := card_le_card hH₀
   have hg : (0 : ℤ) ≤ (κ : ℤ) * g := by positivity
+  -- edges at the low columns
   have hsum : (H₀.card : ℤ) * ((D \ K).card - H₀.card + 1) ≤ eY E A D K := by
     have h1 : (H₀.card : ℤ) * ((D \ K).card - H₀.card + 1) ≤ edges E H₀ (D \ K) := by
       rw [← nsmul_eq_mul]; unfold edges; push_cast
@@ -181,6 +192,7 @@ theorem Sp.false (s : Sp κ g p q vX vY E A D H K) (hpm : PM E A D f f') (hc : q
     omega
   have heY := s.eY_le
   rw [← cN] at heY
+  -- the value of `a`
   obtain ⟨a, ha⟩ : ∃ a, a = D.card / (κ + 1) := ⟨_, rfl⟩
   have hdiv := Nat.div_add_mod D.card (κ + 1)
   have hmod := Nat.mod_lt D.card (show 0 < κ + 1 by omega)
@@ -194,6 +206,7 @@ theorem Sp.false (s : Sp κ g p q vX vY E A D H K) (hpm : PM E A D f f') (hc : q
     have : 2 * ((κ : ℤ) + 1) ≤ D.card := by linarith
     exact_mod_cast this
   have haV : V κ g D.card < a * ((κ : ℤ) + 1) := by unfold V; linarith [hdiv'.2]
+  -- upper bound for `a`
   have hsmall : a ≤ κ + 3 := by
     have h1 := small_arith (κ := κ) (q := q) (h := H.card) (h₀ := H₀.card) (t := (D \ K).card - H.card)
       (e := eY E A D K) (by omega) hq' (by exact_mod_cast h0) (by exact_mod_cast h0h)
@@ -224,6 +237,7 @@ theorem Sp.false (s : Sp κ g p q vX vY E A D H K) (hpm : PM E A D f f') (hc : q
     have h5 : D.card < (κ + 4) * (κ + 1) := by exact_mod_cast h4
     have := Nat.div_lt_of_lt_mul (show D.card < (κ + 1) * (κ + 4) by rw [mul_comm]; exact h5)
     omega
+  -- lower bound for the number of low columns
   have ha2' : (2 : ℤ) ≤ a := by exact_mod_cast ha2
   have hb : (K.card : ℤ) + 1 ≤ a * (p + 1) := by
     by_contra hlt
@@ -245,6 +259,7 @@ theorem Sp.false (s : Sp κ g p q vX vY E A D H K) (hpm : PM E A D f f') (hc : q
   rcases Nat.lt_or_ge a 3 with ha3 | ha3
   · obtain rfl : a = 2 := by omega
     omega
+  -- counting
   have hcount : Y₁.card * (H₀.card - q).choose a ≤ (a - 1) * H₀.card.choose a := by
     refine double_count (tr E) Y₁ H₀ (H₀.card - q) a (a - 1) ?_ ?_
     · intro y hy
@@ -289,6 +304,9 @@ theorem CE.false (h : CE κ g E A D) : False := by
   · exact s.flip.false hpm.flip (by omega)
   · exact s.false hpm h3
 
+/-! ### The bound for bipartite graphs -/
+
+/-- the case `k = 2` -/
 theorem two_le (hB : 2 ≤ B E A D) : D.card + 1 ≤ edges E A D + A.card := by
   classical
   by_contra hlt
@@ -315,6 +333,9 @@ theorem F2_even (m n k : ℤ) : ∃ c, F2 m n k = 2 * c := by
   unfold F2
   rw [show k - 2 = k - 1 - 1 by ring, hc]; ring
 
+/-- A bipartite graph with `m ≤ n` rows and `n` columns whose rows can be covered by balanced
+independent classes, but not by fewer than `k` of them, has at least
+`(k-1)n - (k-1)(k-2)/2 - m + 1` edges. -/
 theorem oneside (E : Rel) (A D : Finset ℕ) (k : ℕ) (hmn : A.card ≤ D.card) (hfi : Fi E A D) (hk : k ≤ B E A D) :
     F2 A.card D.card k ≤ 2 * edges E A D := by
   suffices h : ∀ k s e : ℕ, ∀ (E : Rel) (A D : Finset ℕ), A.card + D.card = s → edges E A D = e →

@@ -3,6 +3,10 @@ module
 public import BCGConjecture.Cover
 public import BCGConjecture.Count
 
+/-!
+# Covering the high rows by low columns
+-/
+
 @[expose] public section
 
 open Finset
@@ -10,6 +14,8 @@ open Finset
 namespace BCGConjecture
 
 variable {E : Rel} {A D H K P Q Z S T A₁ C H₀ Y : Finset ℕ} {κ g p q vX vY a l r : ℕ} {x y : ℕ} {f f' : ℕ → ℕ}
+
+/-! ### vertices whose partner lies outside a given set -/
 
 theorem PM.card_filter (hpm : PM E A D f f') (hQ : Q ⊆ D) (T : Finset ℕ) :
     Q.card ≤ (Q.filter fun y => f' y ∉ T).card + T.card := by
@@ -20,6 +26,7 @@ theorem PM.card_filter (hpm : PM E A D f f') (hQ : Q ⊆ D) (T : Finset ℕ) :
   have h2 := card_filter_add_card_filter_not (s := Q) (fun y => f' y ∉ T)
   omega
 
+/-- upper bound for the number of high rows with few non-neighbours -/
 theorem Sp.Ha_card (s : Sp κ g p q vX vY E A D H K) (a : ℕ) :
     ((Ha E D H q a).card : ℤ) * (((D \ K).card : ℤ) + 1 - q - a) ≤ q * (D \ K).card := by
   have h1 : ((Ha E D H q a).card : ℤ) * (((D \ K).card : ℤ) + 1 - q - a) ≤ edges E (Ha E D H q a) (D \ K) := by
@@ -36,6 +43,8 @@ theorem Sp.Ha_card (s : Sp κ g p q vX vY E A D H K) (a : ℕ) :
   have h5 := s.cN
   rw [← h5] at h3
   omega
+
+/-! ### the class formed by a high row, low rows and high columns -/
 
 theorem Sp.star (s : Sp κ g p q vX vY E A D H K) (hpm : PM E A D f f') (hx : x ∈ H) (hA₁ : A₁ ⊆ A \ H)
     (hC : C ⊆ K) (cA : A₁.card + 1 = a) (cC : C.card = a) (hxC : ∀ y ∈ C, ¬ E x y)
@@ -121,6 +130,8 @@ theorem Sp.star (s : Sp κ g p q vX vY E A D H K) (hpm : PM E A D f f') (hx : x 
     · exact h6 (f z) hzC z hz (hpm.m.2.2 z hzA)
     · rw [hpm.l z hzA]; exact h4 hz
 
+/-- upper bound for the number of rows in a set `X` of low rows, if no `a - 1` of them have `a` common
+non-neighbours in `Q` -/
 theorem Sp.complete_count (s : Sp κ g p q vX vY E A D H K) (hQ : Q ⊆ K) (a : ℕ) (X : Finset ℕ) (hX : X ⊆ A \ H)
     (ha : 2 ≤ a)
     (hno : ∀ A₁ ⊆ X, ∀ C ⊆ Q, A₁.card + 1 = a → C.card = a → ¬ ∀ i ∈ A₁, ∀ y ∈ C, ¬ E i y) :
@@ -192,6 +203,7 @@ theorem exists_least {ρ L v : ℤ} (hL : 1 ≤ L) (h : L + v ≤ ρ) :
 
 end arith
 
+/-- a high row with few non-neighbours among the low columns is adjacent to all high columns -/
 theorem Sp.complete (s : Sp κ g p q vX vY E A D H K) (hpm : PM E A D f f') (hq : 1 ≤ q) (hx : x ∈ H)
     (hl : l ≤ 2 * q + 3) (hα : (D \ K).card + 1 ≤ dg E (D \ K) x + l) : ∀ y ∈ K, E x y := by
   classical
@@ -210,6 +222,7 @@ theorem Sp.complete (s : Sp κ g p q vX vY E A D H K) (hpm : PM E A D f f') (hq 
   have ht := s.t_ge
   have hlam := s.lam_ge
   have hκ : (κ : ℤ) = p + q + 1 := by have := s.hpq; omega
+  -- `V - deg x + p ≤ ρ`
   obtain ⟨ρ, hρ⟩ : ∃ ρ : ℤ, ρ = (Q.card : ℤ) + l - q - 3 - g := ⟨_, rfl⟩
   have hVρ : V κ g D.card - dg E D x + p ≤ ρ := by unfold V; omega
   have hyρ : lam κ g + vX ≤ ρ := by
@@ -226,7 +239,7 @@ theorem Sp.complete (s : Sp κ g p q vX vY E A D H K) (hpm : PM E A D f f') (hq 
       (by linarith)
   have hyC : ∀ C ⊆ Q, ∀ y ∈ C, (q : ℤ) + lam κ g + vX ≤ dg (tr E) A y := fun C hC y hy => s.hiC y (hQK (hC hy))
   rcases Nat.lt_or_ge a 3 with ha3 | ha3
-  ·
+  · -- `a = 2`
     obtain rfl : a = 2 := by omega
     obtain ⟨i, hi⟩ := s.neR
     have h1 := card_filter_add_card_filter_not (s := Q) (E i)
@@ -241,7 +254,7 @@ theorem Sp.complete (s : Sp κ g p q vX vY E A D H K) (hpm : PM E A D f f') (hq 
     · omega
     · exact h5 (Or.inl rfl)
     · have := hyC C hCQ y hy; omega
-  ·
+  · -- `a ≥ 3`
     obtain ⟨X₁, hX₁⟩ : ∃ X₁, X₁ = (A \ H).filter fun i => f i ∉ Ha (tr E) A K p a := ⟨_, rfl⟩
     have hX₁A : X₁ ⊆ A \ H := by rw [hX₁]; exact filter_subset _ _
     have cX₁ : (A \ H).card ≤ X₁.card + (Ha (tr E) A K p a).card := by
@@ -277,7 +290,7 @@ theorem Sp.complete (s : Sp κ g p q vX vY E A D H K) (hpm : PM E A D f f') (hq 
       · have : ((a : ℤ) - 1) * (p + 3) ≤ Q.card + 3 := by linarith
         exact_mod_cast this
       · rintro rfl; push_cast at hz'; omega
-    ·
+    · -- `a ≥ κ + 4`
       have ha4' : (κ : ℤ) + 4 ≤ a := by exact_mod_cast ha4
       have hq' : (1 : ℤ) ≤ q := by exact_mod_cast hq
       have hb := s.b_le
@@ -305,6 +318,7 @@ theorem Sp.complete (s : Sp κ g p q vX vY E A D H K) (hpm : PM E A D f f') (hq 
         linarith [show ((a : ℤ) - 1) * (p + q + 1 + 1) = (a - 1) * (p + 3) + (a - 3) * q + 2 * q - (a - 3) * 1 - 2 by ring]
       exact_mod_cast this
 
+/-- the high rows can be covered by classes with low columns -/
 theorem Sp.coverable (s : Sp κ g p q vX vY E A D H K) (hpm : PM E A D f f') : Fi E H (D \ K) := by
   by_contra hno
   obtain ⟨Z, hZ, S, hS, hZS, hj⟩ := BCGConjecture.hall hno
@@ -343,6 +357,7 @@ theorem Sp.qzero (s : Sp κ g p q vX vY E A D H K) (hq : q = 0) : Cov E H (D \ K
   have h2 := dg_pos (E := tr E) (s.hH hx) (show tr E y x from hE)
   omega
 
+/-- a row with few neighbours can be added to one of the classes, after changing the partners of some rows -/
 theorem Cov.rearrange (h : Cov E (H₀.erase x) Y r) (hx : x ∈ H₀) (hq : ∀ y ∈ Y, dg (tr E) H₀ y < r)
     (hα : dg E Y x + H₀.card ≤ Y.card) : Cov E H₀ Y r := by
   classical
@@ -371,6 +386,7 @@ theorem Cov.rearrange (h : Cov E (H₀.erase x) Y r) (hx : x ∈ H₀) (hq : ∀
     rw [card_sdiff_of_subset himg, card_image_of_injOn h1] at e4
     rw [← hU] at e4
     rw [e1]; omega
+  -- a class without neighbours of `y`
   have hcl : ∀ y ∈ U, ∃ j < r, ∀ i ∈ A', c i = j → ¬ E i y := by
     intro y hy
     have hyY : y ∈ Y := by rw [hU] at hy; exact (mem_sdiff.mp (mem_filter.mp hy).1).1
@@ -461,6 +477,7 @@ theorem Cov.rearrange (h : Cov E (H₀.erase x) Y r) (hx : x ∈ H₀) (hq : ∀
         rw [← hins] at hi
         exact h4 i ((mem_insert.mp hi).resolve_left h5) i' h7 hc
 
+/-- if `H` needs at least `q + 2` classes, it has many rows with few non-neighbours among the low columns -/
 theorem Sp.critical (s : Sp κ g p q vX vY E A D H K) (hpm : PM E A D f f') (hc : q + 2 ≤ B E H (D \ K)) :
     1 ≤ q ∧ ∃ H₀ ⊆ H, 2 * q + 4 ≤ H₀.card ∧ ∀ x ∈ H₀, (D \ K).card + 1 ≤ dg E (D \ K) x + H₀.card := by
   classical

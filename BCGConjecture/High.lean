@@ -2,6 +2,10 @@ module
 
 public import BCGConjecture.Adj
 
+/-!
+# Low and high vertices of a minimal counterexample
+-/
+
 @[expose] public section
 
 open Finset
@@ -19,6 +23,7 @@ theorem CE.gapdeg (h : CE κ g E A D) (hx : x ∈ A) (hy : y ∈ D) :
     · left; exact ⟨by linarith, hE⟩
     · right; linarith
 
+/-- a minimal counterexample has as many rows as columns -/
 theorem CE.eq (h : CE κ g E A D) : A.card = D.card := by
   by_contra hne
   have hlt : A.card < D.card := lt_of_le_of_ne h.hmn hne
@@ -93,10 +98,13 @@ theorem CE.flip (h : CE κ g E A D) : CE κ g (tr E) D A := by
     refine h.ih E' A' D' k' h1 h2 h3 ?_
     rw [edges_tr] at h4; omega
 
+/-- the value of `λ` for `m = n` -/
 def lam (κ g : ℤ) : ℤ := κ + 1 + (κ - 1) * g
 
 theorem Lm_eq (κ g n : ℤ) : Lm κ g n n = lam κ g := by unfold Lm lam; ring
 
+/-- low vertices (rows `A \ H` of degree at most `p`, columns `D \ K` of degree at most `q`) and high vertices
+(rows `H`, columns `K`) -/
 structure Sp (κ g p q vX vY : ℕ) (E : Rel) (A D H K : Finset ℕ) : Prop where
   ce : CE κ g E A D
   hpq : p + q + 1 = κ
@@ -208,10 +216,13 @@ theorem CE.exists_split (h : CE κ g E A D) :
       rcases hgap xp hxpA y h1 with ⟨h5, _⟩ | h5 <;> omega
     rcases hgap a₀ ha₀ y h1 with ⟨h5, _⟩ | h5 <;> omega
 
+/-! ### three counts, first as statements about integers -/
+
 section arith
 
 variable {κ g n h b t p q vX vY e : ℤ}
 
+/-- upper bound for the number `e` of edges at the low columns -/
 theorem omega_arith (hn : n = h + b + t) (hpq : p + q + 1 = κ)
     (H : h * (p + lam κ g + vY) + (b + t) * (p - vX) + b * (q + lam κ g + vX) + e
       ≤ 2 * κ * n - κ * (κ + 1) - 2 * g) :
@@ -264,6 +275,7 @@ theorem c_arith (hκ : 1 ≤ κ) (hg : 0 ≤ g) (hpq : p + q + 1 = κ) (hp : 0 �
 
 end arith
 
+/-- number of edges at the low columns -/
 noncomputable def eY (E : Rel) (A D K : Finset ℕ) : ℕ := edges E A (D \ K)
 
 namespace Sp
@@ -341,10 +353,12 @@ theorem delta : (κ : ℤ) * (κ + 1) + 2 * g + (κ - 1) * D.card * g
   have h : ((H.card : ℤ) + (D.card - H.card - K.card)) = D.card - K.card := by ring
   rw [h]; exact this
 
+/-- there are at least `(κ + 1) / 2` more low columns than high rows -/
 theorem t_ge : (κ : ℤ) + 1 ≤ 2 * (D.card - H.card - K.card) :=
   a_arith (p := p) (q := q) (by exact_mod_cast s.ce.hκ) (by positivity) s.n_ge (by exact_mod_cast s.hpq)
     (by exact_mod_cast s.hvX) (by exact_mod_cast s.hvY) (by positivity) (by positivity) s.delta
 
+/-- upper bound for the number of high columns, sharp form -/
 theorem b_le' : 2 * ((q : ℤ) + 1) * K.card
     ≤ 2 * (p + 1) * (D.card - K.card) + 2 * (q * (D.card - K.card) - eY E A D K) - κ * (κ + 1) := by
   have h1 := s.highC_edges
@@ -358,6 +372,7 @@ theorem b_le' : 2 * ((q : ℤ) + 1) * K.card
   rw [hp]
   nlinarith
 
+/-- upper bound for the number of high columns -/
 theorem b_le : 2 * ((q : ℤ) + 1) * K.card ≤ 2 * κ * (D.card - K.card) - κ * (κ + 1) := by
   have h1 := s.b_le'
   have h2 := s.ce.hκ
@@ -367,6 +382,7 @@ theorem b_le : 2 * ((q : ℤ) + 1) * K.card ≤ 2 * κ * (D.card - K.card) - κ 
     rw [hpq]; ring
   linarith
 
+/-- upper bound for the number of high rows -/
 theorem h_le (hs : (H.card : ℤ) * (D.card - H.card - K.card + 1) ≤ eY E A D K) :
     (H.card : ℤ) ≤ κ * (2 * (D.card - H.card - K.card) - κ - 1) :=
   c_arith (p := p) (q := q) (vX := vX) (vY := vY) (by exact_mod_cast s.ce.hκ) (by positivity)

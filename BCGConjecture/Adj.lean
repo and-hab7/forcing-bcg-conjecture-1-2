@@ -2,6 +2,10 @@ module
 
 public import BCGConjecture.Gap
 
+/-!
+# A minimal counterexample: the weight of an adjacent pair
+-/
+
 @[expose] public section
 
 open Finset
@@ -13,6 +17,8 @@ variable {E : Rel} {A D P Q Z S : Finset ℕ} {κ g l : ℕ} {f c : ℕ → ℕ}
 theorem swap_mem {a b i : ℕ} (ha : a ∈ A) (hb : b ∈ A) (hi : i ∈ A) : Equiv.swap a b i ∈ A := by
   rw [Equiv.swap_apply_def]; split_ifs <;> assumption
 
+/-- After deleting the edge `xy` the graph has a covering by `κ + 1` classes in which `x` and `y` are matched,
+and `xy` is the only edge inside a class. -/
 theorem CE.normalForm (h : CE κ g E A D) (hx : x ∈ A) (hy : y ∈ D) (hE : E x y) :
     ∃ f c : ℕ → ℕ, Set.InjOn f A ∧ (∀ i ∈ A, f i ∈ D) ∧ (∀ i ∈ A, c i < κ + 1) ∧ f x = y ∧
       ∀ i ∈ A, ∀ j ∈ A, c i = c j → E i (f j) → i = x ∧ j = x := by
@@ -57,6 +63,7 @@ theorem CE.normalForm (h : CE κ g E A D) (hx : x ∈ A) (hy : y ∈ D) (hE : E 
     rw [Equiv.swap_apply_eq_iff, Equiv.swap_apply_right] at this
     exact this
 
+/-- the situation of `normalForm` -/
 structure NF (κ : ℕ) (E : Rel) (A D : Finset ℕ) (x y : ℕ) (f c : ℕ → ℕ) : Prop where
   inj : Set.InjOn f A
   maps : ∀ i ∈ A, f i ∈ D
@@ -64,6 +71,7 @@ structure NF (κ : ℕ) (E : Rel) (A D : Finset ℕ) (x y : ℕ) (f c : ℕ → 
   fx : f x = y
   only : ∀ i ∈ A, ∀ j ∈ A, c i = c j → E i (f j) → i = x ∧ j = x
 
+/-- exchanging the partners of `x` and `x₂` gives a matching in the complement -/
 theorem NF.swapMat (h : NF κ E A D x y f c) (hx : x ∈ A) (hx₂ : x₂ ∈ A)
     (h1 : ¬ E x (f x₂)) (h2 : ¬ E x₂ y) : Mat E A D (fun i => f (Equiv.swap x x₂ i)) := by
   refine ⟨?_, fun j hj => h.maps _ (swap_mem hx hx₂ hj), ?_⟩
@@ -78,6 +86,7 @@ theorem NF.swapMat (h : NF κ E A D x y f c) (hx : x ∈ A) (hx₂ : x₂ ∈ A)
       · rw [Equiv.swap_apply_of_ne_of_ne hix hi2]
         exact fun hc => hix (h.only i hi i hi rfl hc).1
 
+/-- Hall's theorem after deleting `P` and its partners: every other row or its partner is in the joined sets. -/
 theorem NF.hall (h : NF κ E A D x y f c) (hx : x ∈ A) (hP : P ⊆ A) (hxP : x ∉ P)
     (hno : ¬ Fi E (A \ P) (D \ P.image f)) :
     ∃ Z ⊆ A \ P, ∃ S ⊆ D \ P.image f, (∀ z ∈ Z, ∀ s ∈ S, E z s) ∧ x ∈ Z ∧ y ∈ S ∧
@@ -113,6 +122,7 @@ theorem NF.hall (h : NF κ E A D x y f c) (hx : x ∈ A) (hP : P ⊆ A) (hxP : x
   obtain ⟨z, hz, hzy⟩ := mem_image.mp h5
   exact ne_of_mem_erase hz (h.inj (hZA z (mem_of_mem_erase hz)) hx (hzy.trans h.fx.symm))
 
+/-- if the class of `x` and `y` has another row, the rest of the class has weight at most `V` -/
 theorem CE.rest_le (h : CE κ g E A D) (hx : x ∈ A) (hnf : NF κ E A D x y f c)
     (hx₂ : x₂ ∈ A) (hne : x₂ ≠ x) (hcx : c x₂ = c x) :
     ∑ i ∈ (A.filter fun i => c i = c x).erase x, wt κ E A D i (f i) ≤ V κ g D.card := by
@@ -142,6 +152,7 @@ theorem CE.rest_le (h : CE κ g E A D) (hx : x ∈ A) (hnf : NF κ E A D x y f c
   have hx2P : x₂ ∈ P := by rw [hPdef, mem_erase, mem_filter]; exact ⟨hne, hx₂, hcx⟩
   have hno : ∀ i ∈ A, i ≠ x → ¬ E i (f i) := fun i hi hix hc => hix (hnf.only i hi i hi rfl hc).1
   have hyP : y ∉ P.image f := (mem_sdiff.mp (hS hyS)).2
+  -- the three partial coverings
   have m1 : Mat E (Z.erase x) T f := by
     refine ⟨hnf.inj.mono fun z hz => (hZA z (mem_of_mem_erase hz)).1, fun i hi => ?_, fun i hi => ?_⟩
     · rw [← heq]; exact mem_image_of_mem f hi
@@ -228,6 +239,7 @@ theorem CE.rest_le (h : CE κ g E A D) (hx : x ∈ A) (hnf : NF κ E A D x y f c
     have := h.hB.trans (B_le this); omega
   obtain ⟨k₁, k₂, hk, hk1, hk2⟩ : ∃ k₁ k₂, k₁ + k₂ = κ ∧ k₁ ≤ B E (Z.erase x) T ∧ k₂ ≤ B E U (S.erase y) :=
     ⟨min κ (B E (Z.erase x) T), κ - min κ (B E (Z.erase x) T), by omega, by omega, by omega⟩
+  -- cardinalities
   have cP := card_le_card hP
   have cQ := card_le_card hQ
   have cA' : (A \ P).card = A.card - P.card := card_sdiff_of_subset hP
@@ -247,6 +259,7 @@ theorem CE.rest_le (h : CE κ g E A D) (hx : x ∈ A) (hnf : NF κ E A D x y f c
   have b2 := f2.B_le_card
   have i1 := h.ih E _ _ k₁ (by omega) f1 hk1 (Or.inl (by omega))
   have i2 := h.ih E _ _ k₂ (by omega) f2 hk2 (Or.inl (by omega))
+  -- edges
   have e1 := edges_split_left (E := E) (D := D \ P.image f) hZ
   have e2 := edges_split_right (E := E) (A := Z) hS
   rw [← hU] at e1
@@ -276,6 +289,8 @@ theorem CE.rest_le (h : CE κ g E A D) (hx : x ∈ A) (hnf : NF κ E A D x y f c
     omega
   linarith
 
+/-- if `x` is adjacent to all columns without a partner, and every other row is adjacent to `y` or its partner to `x`,
+then `deg x + deg y > n` -/
 theorem seen_count (hf : Set.InjOn f A) (hD : ∀ i ∈ A, f i ∈ D) (hx : x ∈ A) (hfx : f x = y) (hE : E x y)
     (hout : ∀ d ∈ D, d ∉ A.image f → E x d) (hseen : ∀ i ∈ A, i ≠ x → E x (f i) ∨ E i y) :
     D.card + 1 ≤ dg E D x + dg (tr E) A y := by
@@ -303,6 +318,7 @@ theorem seen_count (hf : Set.InjOn f A) (hD : ∀ i ∈ A, f i ∈ D) (hx : x �
   have h10 := card_le_card_of_injOn f hD hf
   omega
 
+/-- the weight of an adjacent pair is at least `λ` -/
 theorem CE.gap_adj (h : CE κ g E A D) (hx : x ∈ A) (hy : y ∈ D) (hE : E x y) :
     Lm κ g A.card D.card ≤ wt κ E A D x y := by
   classical
@@ -315,6 +331,7 @@ theorem CE.gap_adj (h : CE κ g E A D) (hx : x ∈ A) (hy : y ∈ D) (hE : E x y
     rw [card_erase_of_mem (mem_range.mpr (hc x hx)), card_range]; rfl
   have hxf : x ∈ A.filter (fun i => c i = c x) := mem_filter.mpr ⟨hx, rfl⟩
   rw [← add_sum_erase _ _ hxf, hfx] at ht
+  -- classes other than the one of `x` are independent
   have hind : ∀ j ∈ (range (κ + 1)).erase (c x), ∀ i ∈ A.filter (fun i => c i = j),
       i ∈ A ∧ c i = j ∧ i ≠ x := by
     intro j hj i hi
@@ -352,6 +369,8 @@ theorem CE.gap_adj (h : CE κ g E A D) (hx : x ∈ A) (hy : y ∈ D) (hE : E x y
       have h6 := mem_filter.mp h6
       exact h2 i h6.1 h5 h6.2
     rw [hemp, sum_empty] at ht
+    -- if class `j` has weight more than `V`, then every other row outside it is adjacent to `y` or its partner to `x`,
+    -- but this fails for some row of class `j`
     have claim : ∀ j ∈ (range (κ + 1)).erase (c x),
         V κ g D.card < ∑ i ∈ A.filter (fun i => c i = j), wt κ E A D i (f i) →
         (∀ i ∈ A, i ≠ x → c i ≠ j → E x (f i) ∨ E i y) ∧

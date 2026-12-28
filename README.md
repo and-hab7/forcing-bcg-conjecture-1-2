@@ -12,5 +12,6 @@ The bound is attained for all 2 ≤ k ≤ n, which is also proved. The statement
 
 Authors: Andreas Haberl, Jakob Stegerer, Tamás Nemes. The proof and the Lean code were
 generated with AI (Claude), directed by the authors.
+The proof has not yet been fully reviewed by a human.
 
 Build: `lake exe cache get && lake build`. License: Apache-2.0.

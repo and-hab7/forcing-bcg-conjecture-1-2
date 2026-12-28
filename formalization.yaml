@@ -49,6 +49,7 @@ fidelity:
     permutation supported by the matrix, and the bound is evaluated in the integers.
 review:
   status: "unchecked"
+  notes: "The proof has not yet been fully reviewed by a human."
 alignment:
   statements:
     - source: "Brualdi, Cao and Goldwasser, Conjecture 1.2"

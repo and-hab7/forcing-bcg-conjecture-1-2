@@ -2,6 +2,14 @@ module
 
 public import BCGConjecture.End
 
+/-!
+# Conjecture 1.2 of Brualdi, Cao and Goldwasser
+
+An `n × n` matrix with entries 0 and 1 is a function `M : Fin n → Fin n → Bool`. The permutation matrix of `σ`
+lies below it if `M i (σ i) = true` for all `i`; it contains the pattern `12⋯k` if there are rows
+`p 0 < ⋯ < p (k-1)` with `σ (p 0) < ⋯ < σ (p (k-1))`.
+-/
+
 @[expose] public section
 
 open Finset
@@ -10,20 +18,27 @@ namespace BCGConjecture
 
 variable {n k : ℕ}
 
+/-- number of zeros -/
 def zeros (M : Fin n → Fin n → Bool) : ℕ := ((univ : Finset (Fin n × Fin n)).filter fun e => M e.1 e.2 = false).card
 
+/-- `12⋯k`-permutation forcing, with nonzero permanent -/
 def Forcing (k : ℕ) (M : Fin n → Fin n → Bool) : Prop :=
   (∃ σ : Equiv.Perm (Fin n), ∀ i, M i (σ i) = true) ∧
     ∀ σ : Equiv.Perm (Fin n), (∀ i, M i (σ i) = true) → ∃ p : Fin k → Fin n, StrictMono p ∧ StrictMono (σ ∘ p)
 
+/-! ### The zero graph of a forcing matrix -/
+
+/-- In a balanced colouring the partners can be chosen decreasing in every class. -/
 theorem exists_antitone_perm (M : Fin n → Fin n → Bool) (σ : Equiv.Perm (Fin n)) (c : Fin n → ℕ)
     (hM : ∀ i j, c i = c j → M i (σ j) = true) :
     ∃ τ : Equiv.Perm (Fin n), (∀ i, M i (τ i) = true) ∧ ∀ i j, c i = c j → i < j → τ j < τ i := by
   classical
+  -- rows and columns of the class `r`
   let R : ℕ → Finset (Fin n) := fun r => univ.filter fun i => c i = r
   let C : ℕ → Finset (Fin n) := fun r => (R r).image σ
   have hcard : ∀ r, (C r).card = (R r).card := fun r => card_image_of_injective _ σ.injective
   have hR : ∀ i, i ∈ R (c i) := fun i => mem_filter.mpr ⟨mem_univ _, rfl⟩
+  -- the `i`-th smallest row goes to the `i`-th largest column
   let t : ∀ r, Fin (R r).card → Fin n := fun r x => (C r).orderEmbOfFin (hcard r) x.rev
   let τ : Fin n → Fin n := fun i => t (c i) (((R (c i)).orderIsoOfFin rfl).symm ⟨i, hR i⟩)
   have ht : ∀ r x, t r x ∈ C r := fun r x => orderEmbOfFin_mem _ _ _
@@ -59,6 +74,7 @@ theorem exists_antitone_perm (M : Fin n → Fin n → Bool) (σ : Equiv.Perm (Fi
   rw [h2] at this
   exact this
 
+/-- the zero graph of a matrix -/
 def zeroGraph (M : Fin n → Fin n → Bool) : Rel :=
   fun x y => ∃ (hx : x < n) (hy : y < n), M ⟨x, hx⟩ ⟨y, hy⟩ = false
 
@@ -82,6 +98,7 @@ theorem edges_zeroGraph (M : Fin n → Fin n → Bool) : edges (zeroGraph M) (ra
     have h3 := mem_range.mp h1
     exact ⟨⟨y, h3⟩, mem_filter.mpr ⟨mem_univ _, (zeroGraph_iff M i ⟨y, h3⟩).mp h2⟩, rfl⟩
 
+/-- The zero graph of a forcing matrix has a covering, but none with fewer than `k` classes. -/
 theorem Forcing.le_B {M : Fin n → Fin n → Bool} (h : Forcing k M) :
     Fi (zeroGraph M) (range n) (range n) ∧ k ≤ B (zeroGraph M) (range n) (range n) := by
   classical
@@ -117,6 +134,7 @@ theorem Forcing.le_B {M : Fin n → Fin n → Bool} (h : Forcing k M) :
       by_contra hne
       exact h5 ((zeroGraph_iff M i ⟨f j, hfn j⟩).mpr (by simpa using hne)))
   obtain ⟨p, hp, hτp⟩ := hF τ hτ
+  -- at most one element of the increasing sequence in every class
   have h5 : Set.InjOn (fun a : Fin k => c (p a)) (univ : Finset (Fin k)) := by
     intro a _ b _ hab
     rcases lt_trichotomy a b with h | h | h
@@ -127,6 +145,7 @@ theorem Forcing.le_B {M : Fin n → Fin n → Bool} (h : Forcing k M) :
     (fun a _ => mem_coe.mpr (mem_range.mpr (h3 _ (mem_range.mpr (p a).2)))) h5
   simpa using h6
 
+/-- the lower bound of Conjecture 1.2 -/
 theorem lower_bound {M : Fin n → Fin n → Bool} (h : Forcing k M) :
     (n : ℤ) * (k - 2) - (k : ℤ) * (k - 3) / 2 ≤ zeros M := by
   obtain ⟨hfi, hB⟩ := h.le_B
@@ -138,10 +157,15 @@ theorem lower_bound {M : Fin n → Fin n → Bool} (h : Forcing k M) :
       = 2 * ((n : ℤ) * (k - 2)) - (k : ℤ) * (k - 3) by ring]
   omega
 
+/-! ### The bound is attained -/
+
+/-- zeros of the matrix `B_{n,k}` of Brualdi, Cao and Goldwasser, with `r = k - 2`, except that the triangular
+`r × r` block is upper triangular here and lower triangular in their article -/
 def BZ (n r x y : ℕ) : Prop := (x < r ∧ (y < x ∨ r ≤ y)) ∨ (x = r ∧ y + 1 = n)
 
 instance (n r x y : ℕ) : Decidable (BZ n r x y) := by unfold BZ; infer_instance
 
+/-- the matrix with these zeros -/
 def BM (n r : ℕ) (i j : Fin n) : Bool := !decide (BZ n r i j)
 
 theorem BM_true {r : ℕ} {i j : Fin n} : BM n r i j = true ↔ ¬ BZ n r i j := by simp [BM]
@@ -254,6 +278,9 @@ theorem BM_zeros {r : ℕ} (hn : r + 2 ≤ n) : 2 * zeros (BM n r) + r * r + r =
   have h5 : (r + (m + 2)) * r = r * r + r * (m + 2) := by ring
   rw [h5]; omega
 
+/-- **Conjecture 1.2 of Brualdi, Cao and Goldwasser.** For `2 ≤ k ≤ n` every `n × n` matrix with entries 0 and 1 and
+nonzero permanent that is `12⋯k`-permutation forcing has at least `n(k-2) - k(k-3)/2` zeros, and there is such a
+matrix with exactly this number of zeros. -/
 theorem conjecture_1_2_aux (n k : ℕ) (hk : 2 ≤ k) (hn : k ≤ n) :
     (∀ M : Fin n → Fin n → Bool, Forcing k M → (n : ℤ) * (k - 2) - (k : ℤ) * (k - 3) / 2 ≤ zeros M) ∧
       ∃ M : Fin n → Fin n → Bool, Forcing k M ∧ (zeros M : ℤ) = (n : ℤ) * (k - 2) - (k : ℤ) * (k - 3) / 2 := by

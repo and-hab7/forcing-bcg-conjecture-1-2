@@ -2,6 +2,10 @@ module
 
 public import BCGConjecture.High
 
+/-!
+# Covering the high vertices
+-/
+
 @[expose] public section
 
 open Finset
@@ -10,6 +14,7 @@ namespace BCGConjecture
 
 variable {E : Rel} {A D H K P Q Z S A₁ D₁ H₀ : Finset ℕ} {κ g p q vX vY a : ℕ} {x y : ℕ} {f f' : ℕ → ℕ}
 
+/-- low rows and columns can be added in pairs -/
 theorem Sp.extend (s : Sp κ g p q vX vY E A D H K) (r : ℕ) :
     ∀ A₁ D₁ : Finset ℕ, A₁ ⊆ A → D₁ ⊆ D → H ⊆ A₁ → K ⊆ D₁ → A₁.card = D₁.card → A.card = A₁.card + r →
       Cov E A₁ D₁ (κ + 1) → Cov E A D (κ + 1) := by
@@ -41,6 +46,7 @@ theorem Sp.extend (s : Sp κ g p q vX vY E A D H K) (r : ℕ) :
     · rw [card_insert_of_notMem hxA, card_insert_of_notMem hyD, hc]
     · rw [card_insert_of_notMem hxA]; omega
 
+/-- coverings of `H` by low columns and of `K` by low rows need at least `k` classes together -/
 theorem Sp.finish (s : Sp κ g p q vX vY E A D H K) {k₁ k₂ : ℕ} (h1 : Cov E H (D \ K) k₁)
     (h2 : Cov (tr E) K (A \ H) k₂) : κ + 2 ≤ k₁ + k₂ := by
   by_contra hlt
@@ -60,6 +66,7 @@ theorem Sp.finish (s : Sp κ g p q vX vY E A D H K) {k₁ k₂ : ℕ} (h1 : Cov 
   have := s.ce.hB.trans (B_le this)
   omega
 
+/-- if `H₀` and `K` are completely joined, such coverings need at most `k - 1` classes together -/
 theorem Sp.joined (s : Sp κ g p q vX vY E A D H K) (hH₀ : H₀ ⊆ H) (hE : ∀ x ∈ H₀, ∀ y ∈ K, E x y)
     (h1 : Fi E H₀ (D \ K)) (h2 : Fi (tr E) K (A \ H)) :
     B E H₀ (D \ K) + B (tr E) K (A \ H) ≤ κ + 1 := by
@@ -104,6 +111,7 @@ theorem Sp.joined (s : Sp κ g p q vX vY E A D H K) (hH₀ : H₀ ⊆ H) (hE : �
   rw [hk'] at i1 pr
   nlinarith
 
+/-- a perfect matching of the complement, in both directions -/
 structure PM (E : Rel) (A D : Finset ℕ) (f f' : ℕ → ℕ) : Prop where
   m : Mat E A D f
   m' : Mat (tr E) D A f'
@@ -126,9 +134,11 @@ theorem CE.exists_pm (h : CE κ g E A D) : ∃ f f', PM E A D f f' := by
     have := hg (f x) (hf.2.1 x hx)
     exact hf.1 this.1 hx this.2
 
+/-- the rows in `H` with at most `q + a - 1` non-neighbours -/
 noncomputable def Ha (E : Rel) (D H : Finset ℕ) (q a : ℕ) : Finset ℕ :=
   H.filter fun x => D.card + 1 ≤ dg E D x + q + a
 
+/-- a class of weight more than `V` leaves large completely joined sets -/
 theorem CE.heavy (h : CE κ g E A D) (hP : P ⊆ A) (hQ : Q ⊆ D) (hc : P.card = Q.card)
     (hE : ∀ x ∈ P, ∀ y ∈ Q, ¬ E x y)
     (hw : V κ g D.card < (edges E P D : ℤ) + edges E A Q - P.card * ((κ : ℤ) - 1)) :
@@ -146,6 +156,7 @@ theorem CE.heavy (h : CE κ g E A D) (hP : P ⊆ A) (hQ : Q ⊆ D) (hc : P.card 
   have := h.eq
   exact ⟨Z, hZ, S, hS, card_pos.mp (by omega), card_pos.mp (by omega), by omega, hj⟩
 
+/-- properties of large completely joined sets `Z` and `S`, where `Z` is disjoint from `P` and has a low row -/
 theorem Sp.blocked (s : Sp κ g p q vX vY E A D H K) (hpm : PM E A D f f') (hP : P ⊆ A) (hZ : Z ⊆ A \ P)
     (hS : S ⊆ D) (hS0 : S.Nonempty) (hc : D.card + 1 ≤ Z.card + S.card + P.card)
     (hE : ∀ z ∈ Z, ∀ s ∈ S, E z s) (hlow : ∃ z ∈ Z, z ∉ H) :
@@ -210,6 +221,8 @@ theorem Sp.blocked (s : Sp κ g p q vX vY E A D H K) (hpm : PM E A D f f') (hP :
     unfold wt V at h1
     omega
 
+/-- for `a ≤ κ + 3` with `a (κ + 1) > V` there is no class of `a` high rows and `a` low columns whose partners
+are not in `Ha` -/
 theorem Sp.pure (s : Sp κ g p q vX vY E A D H K) (hpm : PM E A D f f') {A₀ C : Finset ℕ}
     (hA₀ : A₀ ⊆ H) (hC : ∀ y ∈ C, y ∈ D \ K ∧ f' y ∉ Ha E D H q a) (cA : A₀.card = a) (cC : C.card = a)
     (ha1 : 1 ≤ a) (ha : a ≤ κ + 3) (haV : V κ g D.card < a * ((κ : ℤ) + 1))

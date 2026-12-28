@@ -2,6 +2,14 @@ module
 
 public import Mathlib
 
+/-!
+# Coverings of the rows of a bipartite graph by balanced independent classes
+
+Rows and columns are finite sets of natural numbers, a graph is a relation `E x y` (row `x`, column `y`).
+A class consists of equally many rows and columns with no edge between them.
+`Cov E A D k`: the rows `A` are covered by at most `k` pairwise disjoint classes with columns in `D`.
+-/
+
 @[expose] public section
 
 open Finset
@@ -10,30 +18,38 @@ namespace BCGConjecture
 
 abbrev Rel := ℕ → ℕ → Prop
 
+/-- the transposed graph -/
 def tr (E : Rel) : Rel := fun a b => E b a
 
 @[simp] theorem tr_apply (E : Rel) (a b : ℕ) : tr E a b ↔ E b a := Iff.rfl
 @[simp] theorem tr_tr (E : Rel) : tr (tr E) = E := rfl
 
 open scoped Classical in
-
+/-- number of neighbours of `x` in `S` -/
 noncomputable def dg (E : Rel) (S : Finset ℕ) (x : ℕ) : ℕ := (S.filter (E x)).card
 
+/-- number of edges between `A` and `D` -/
 noncomputable def edges (E : Rel) (A D : Finset ℕ) : ℕ := ∑ x ∈ A, dg E D x
 
+/-- `f` matches `A` into `D` in the complement of `E` -/
 def Mat (E : Rel) (A D : Finset ℕ) (f : ℕ → ℕ) : Prop :=
   Set.InjOn f A ∧ (∀ i ∈ A, f i ∈ D) ∧ ∀ i ∈ A, ¬ E i (f i)
 
+/-- `f` and the colouring `c` describe a covering of `A` by `k` classes with columns in `D` -/
 def CovBy (E : Rel) (A D : Finset ℕ) (k : ℕ) (f c : ℕ → ℕ) : Prop :=
   Set.InjOn f A ∧ (∀ i ∈ A, f i ∈ D) ∧ (∀ i ∈ A, c i < k) ∧ ∀ i ∈ A, ∀ j ∈ A, c i = c j → ¬ E i (f j)
 
 def Cov (E : Rel) (A D : Finset ℕ) (k : ℕ) : Prop := ∃ f c, CovBy E A D k f c
 
+/-- there is a covering -/
 def Fi (E : Rel) (A D : Finset ℕ) : Prop := ∃ f, Mat E A D f
 
+/-- least number of classes (`0` if there is no covering) -/
 noncomputable def B (E : Rel) (A D : Finset ℕ) : ℕ := sInf {l | Cov E A D l}
 
 variable {E : Rel} {A A' A₁ A₂ D D' D₁ D₂ P Q Z S : Finset ℕ} {k l k₁ k₂ : ℕ} {f c : ℕ → ℕ}
+
+/-! ### degrees and edges -/
 
 theorem dg_mono (h : D' ⊆ D) (x : ℕ) : dg E D' x ≤ dg E D x := by
   classical
@@ -118,6 +134,7 @@ theorem edges_full (h : ∀ z ∈ Z, ∀ s ∈ S, E z s) : edges E Z S = Z.card 
 theorem edges_none (h : ∀ z ∈ P, ∀ s ∈ Q, ¬ E z s) : edges E P Q = 0 := by
   unfold edges; exact sum_eq_zero fun z hz => dg_zero (h z hz)
 
+/-- deleting the rows `P` and the columns `Q` -/
 theorem edges_delete (hP : P ⊆ A) (hQ : Q ⊆ D) :
     edges E A D + edges E P Q = edges E (A \ P) (D \ Q) + edges E P D + edges E A Q := by
   have h1 := edges_split_left (E := E) (D := D) hP
@@ -126,6 +143,8 @@ theorem edges_delete (hP : P ⊆ A) (hQ : Q ⊆ D) :
   omega
 
 theorem sum_tr (E : Rel) (A Q : Finset ℕ) : ∑ y ∈ Q, dg (tr E) A y = edges E A Q := edges_tr E A Q
+
+/-! ### coverings -/
 
 theorem CovBy.mat (h : CovBy E A D k f c) : Mat E A D f := ⟨h.1, h.2.1, fun i hi => h.2.2.2 i hi i hi rfl⟩
 
@@ -209,10 +228,12 @@ theorem exists_inj (h : P.card ≤ Q.card) : ∃ f : ℕ → ℕ, Set.InjOn f P 
     simpa using e.injective (Subtype.ext h)
   · intro i hi; simp only [hi, dite_eq_left]; exact hT (e ⟨i, hi⟩).2
 
+/-- one class -/
 theorem Cov.single (h : P.card ≤ Q.card) (hE : ∀ x ∈ P, ∀ y ∈ Q, ¬ E x y) : Cov E P Q 1 := by
   obtain ⟨f, h1, h2⟩ := exists_inj h
   exact ⟨f, fun _ => 0, h1, h2, fun _ _ => Nat.one_pos, fun i hi j hj _ => hE i hi _ (h2 j hj)⟩
 
+/-- adding one class -/
 theorem Cov.addClass (h : Cov E (A \ P) (D \ Q) l) (hP : P ⊆ A) (hQ : Q ⊆ D) (hc : P.card ≤ Q.card)
     (hE : ∀ x ∈ P, ∀ y ∈ Q, ¬ E x y) : Cov E A D (l + 1) := by
   have := h.union (Cov.single hc hE) sdiff_disjoint
@@ -233,15 +254,18 @@ theorem Cov.flip (h : Cov E A D k) (hc : D.card ≤ A.card) : Cov (tr E) D A k :
 
 theorem Fi.flip (h : Fi E A D) (hc : D.card ≤ A.card) : Fi (tr E) D A := (h.cov.flip hc).fi
 
+/-- shrink the set of columns to the used ones -/
 theorem Cov.tight (h : Cov E A D k) : ∃ D' ⊆ D, D'.card = A.card ∧ Cov E A D' k := by
   obtain ⟨f, c, h⟩ := h
   refine ⟨A.image f, ?_, card_image_of_injOn h.1, f, c, h.mono subset_rfl fun i hi => mem_image_of_mem f hi⟩
   intro y hy; obtain ⟨i, hi, rfl⟩ := mem_image.mp hy; exact h.2.1 i hi
 
+/-- a row and a column that are not adjacent and have degree sum less than `k` can be added to one of the classes -/
 theorem Cov.insertPair {x y : ℕ} (h : Cov E A D k) (hx : x ∉ A) (hy : y ∉ D) (hE : ¬ E x y)
     (hd : dg E D x + dg (tr E) A y < k) : Cov E (insert x A) (insert y D) k := by
   classical
   obtain ⟨f, c, h1, h2, h3, h4⟩ := h
+  -- colours hit by `x` or by `y`
   let T₁ := (A.filter fun i => E x (f i)).image c
   let T₂ := (A.filter fun i => E i y).image c
   have c1 : T₁.card ≤ dg E D x := by
@@ -293,6 +317,7 @@ theorem Cov.insertPair {x y : ℕ} (h : Cov E A D k) (hx : x ∉ A) (hy : y ∉ 
     · rw [Function.update_of_ne (hne a ha'), Function.update_of_ne (hne b hb'), Function.update_of_ne (hne b hb')]
       exact h4 a ha' b hb'
 
+/-- Hall's theorem: without a covering there are large completely joined sets. -/
 theorem hall (h : ¬ Fi E A D) :
     ∃ Z ⊆ A, ∃ S ⊆ D, D.card + 1 ≤ Z.card + S.card ∧ ∀ z ∈ Z, ∀ s ∈ S, E z s := by
   classical
@@ -328,6 +353,7 @@ theorem hall (h : ¬ Fi E A D) :
     simp only [Finset.mem_sdiff, Finset.mem_biUnion, Finset.mem_filter, not_exists, not_and, not_not] at hs
     exact hzs (hs.2 z' hz' hs.1)
 
+/-- easy direction: joined sets are small -/
 theorem Mat.joined_le (h : Mat E A D f) (hZ : Z ⊆ A) (hS : S ⊆ D) (hE : ∀ z ∈ Z, ∀ s ∈ S, E z s) :
     Z.card + S.card ≤ D.card := by
   have h1 : Z.image f ⊆ D \ S := by
@@ -339,6 +365,7 @@ theorem Mat.joined_le (h : Mat E A D f) (hZ : Z ⊆ A) (hS : S ⊆ D) (hE : ∀ 
   have := card_le_card hS
   omega
 
+/-- twice the bound `F(m,n,k) = (k-1)n - (k-1)(k-2)/2 - m + 1` -/
 def F2 (m n k : ℤ) : ℤ := 2 * (k - 1) * n - (k - 1) * (k - 2) - 2 * m + 2
 
 end BCGConjecture

@@ -2,6 +2,13 @@ module
 
 public import BCGConjecture.Basic
 
+/-!
+# A minimal counterexample
+
+`CE κ g E A D`: the graph `E` between the rows `A` and the columns `D` is a counterexample to `oneside` for
+`k = κ + 2` with `F(m,n,k) - 1 - g` edges, and `oneside` holds for all smaller graphs.
+-/
+
 @[expose] public section
 
 open Finset
@@ -19,10 +26,13 @@ structure CE (κ g : ℕ) (E : Rel) (A D : Finset ℕ) : Prop where
       (A'.card + D'.card = A.card + D.card ∧ edges E' A' D' < edges E A D))) →
     F2 A'.card D'.card k' ≤ 2 * edges E' A' D'
 
+/-- the bound `V` for the weight of a removable class, that is, a class whose deletion leaves a graph with a covering;
+the weight of rows `P` and columns `Q` is the number of edges at `P` plus the number at `Q`, minus `(κ - 1) |P|` -/
 def V (κ g n : ℤ) : ℤ := n - κ - 1 - g
-
+/-- the number `λ`, a lower bound for the weight of adjacent pairs (`CE.gap_adj`) -/
 def Lm (κ g m n : ℤ) : ℤ := κ + 1 + (κ - 1) * g + (1 + g) * (n - m)
 
+/-- weight of the pair of a row and a column -/
 noncomputable def wt (κ : ℕ) (E : Rel) (A D : Finset ℕ) (x y : ℕ) : ℤ :=
   (dg E D x : ℤ) + dg (tr E) A y - (κ - 1)
 
@@ -43,6 +53,7 @@ theorem image_eq_sdiff (hf : Mat E A D f) (hZ : Z ⊆ A) (hS : S ⊆ D) (hE : �
   rw [card_image_of_injOn (hf.1.mono (by exact_mod_cast hZ)), card_sdiff_of_subset hS]
   omega
 
+/-- completely joined sets of rows and columns are small -/
 theorem CE.noJoin (h : CE κ g E A D) (hZ : Z ⊆ A) (hS : S ⊆ D) (hZ0 : Z.Nonempty) (hS0 : S.Nonempty)
     (hE : ∀ z ∈ Z, ∀ s ∈ S, E z s) : Z.card + S.card < D.card := by
   by_contra hc
@@ -93,11 +104,13 @@ theorem CE.noJoin (h : CE κ g E A D) (hZ : Z ⊆ A) (hS : S ⊆ D) (hZ0 : Z.Non
 
 theorem CE.card_lt (h : CE κ g E A D) : κ + 2 ≤ A.card := h.hB.trans h.fi.B_le_card
 
+/-- deleting a set of rows and columns without edges between them -/
 theorem edges_delete_indep (hP : P ⊆ A) (hQ : Q ⊆ D) (hE : ∀ x ∈ P, ∀ y ∈ Q, ¬ E x y) :
     edges E A D = edges E (A \ P) (D \ Q) + edges E P D + edges E A Q := by
   have := edges_delete (E := E) hP hQ
   rw [edges_none hE] at this; omega
 
+/-- degree bound for the columns if there are fewer rows than columns -/
 theorem CE.col_le (h : CE κ g E A D) (hlt : A.card < D.card) {y : ℕ} (hy : y ∈ D) :
     dg (tr E) A y + g ≤ κ := by
   have hD : (D.erase y).card = D.card - 1 := card_erase_of_mem hy
@@ -133,6 +146,7 @@ theorem sum_wt (hf : Set.InjOn f P) :
   push_cast
   simp only [sum_const, nsmul_eq_mul]
 
+/-- lower bound for the total weight of the pairs `(i, f i)` -/
 theorem CE.total (h : CE κ g E A D) (hf : Set.InjOn f A) (hD : ∀ i ∈ A, f i ∈ D) :
     ((κ : ℤ) + 1) * V κ g D.card + Lm κ g A.card D.card ≤ ∑ i ∈ A, wt κ E A D i (f i) := by
   have him : A.image f ⊆ D := by
@@ -164,6 +178,7 @@ theorem fiber (A : Finset ℕ) (c : ℕ → ℕ) (hc : ∀ i ∈ A, c i < l) (F 
     ∑ i ∈ A, F i = ∑ j ∈ range l, ∑ i ∈ A.filter (fun i => c i = j), F i :=
   (sum_fiberwise_of_maps_to (fun i hi => mem_range.mpr (hc i hi)) F).symm
 
+/-- deleting the class of colour `j` -/
 theorem CovBy.removeClass (h : CovBy E A D (l + 1) f c) {j : ℕ} (hj : j < l + 1) :
     Cov E (A \ A.filter (fun i => c i = j)) (D \ (A.filter fun i => c i = j).image f) l := by
   obtain ⟨h1, h2, h3, h4⟩ := h
@@ -187,6 +202,7 @@ theorem CovBy.removeClass (h : CovBy E A D (l + 1) f c) {j : ℕ} (hj : j < l + 
     have := (hm i' hi').2
     by_cases h5 : c i = l <;> by_cases h6 : c i' = l <;> simp only [h5, h6, ite_true, ite_false] at hc ⊢ <;> omega
 
+/-- if the rest satisfies the bound for `k - 1`, the weight of the class is at most `V` -/
 theorem CE.weight_le (h : CE κ g E A D) (hP : P ⊆ A) (hQ : Q ⊆ D)
     (hE : ∀ x ∈ P, ∀ y ∈ Q, ¬ E x y)
     (hF : F2 (A.card - P.card) (D.card - P.card) (κ + 1) ≤ 2 * edges E (A \ P) (D \ Q)) :
@@ -198,6 +214,7 @@ theorem CE.weight_le (h : CE κ g E A D) (hP : P ⊆ A) (hQ : Q ⊆ D)
   unfold V
   nlinarith
 
+/-- the weight of a removable class is at most `V` (the empty class is allowed) -/
 theorem CE.class_le (h : CE κ g E A D) (hP : P ⊆ A) (hQ : Q ⊆ D) (hc : P.card = Q.card)
     (hE : ∀ x ∈ P, ∀ y ∈ Q, ¬ E x y) (hfi : Fi E (A \ P) (D \ Q)) :
     (edges E P D : ℤ) + edges E A Q - P.card * ((κ : ℤ) - 1) ≤ V κ g D.card := by
@@ -225,6 +242,7 @@ theorem Mat.delete (hf : Mat E A D f) (hP : P ⊆ A) : Mat E (A \ P) (D \ P.imag
 theorem Mat.image_subset (hf : Mat E A D f) (hP : P ⊆ A) : P.image f ⊆ D := by
   intro y hy; obtain ⟨i, hi, rfl⟩ := mem_image.mp hy; exact hf.2.1 i (hP hi)
 
+/-- the same for a part of a matching -/
 theorem CE.sum_wt_le (h : CE κ g E A D) (hf : Mat E A D f) (hP : P ⊆ A)
     (hE : ∀ i ∈ P, ∀ j ∈ P, ¬ E i (f j)) : ∑ i ∈ P, wt κ E A D i (f i) ≤ V κ g D.card := by
   have hinj := hf.1.mono (show (P : Set ℕ) ⊆ A by exact_mod_cast hP)
@@ -232,6 +250,7 @@ theorem CE.sum_wt_le (h : CE κ g E A D) (hf : Mat E A D f) (hP : P ⊆ A)
   refine h.class_le hP (hf.image_subset hP) (card_image_of_injOn hinj).symm ?_ ⟨f, hf.delete hP⟩
   intro x hx y hy; obtain ⟨j, hj, rfl⟩ := mem_image.mp hy; exact hE x hx j hj
 
+/-- there is a covering by `k = κ + 2` classes -/
 theorem CE.cov (h : CE κ g E A D) : Cov E A D (κ + 2) := by
   by_contra hno
   have hB : κ + 3 ≤ B E A D := by
@@ -296,6 +315,7 @@ theorem CE.cov (h : CE κ g E A D) : Cov E A D (κ + 2) := by
     mul_nonneg (by linarith : (0 : ℤ) ≤ κ) (sub_nonneg.mpr hmn'),
     mul_le_mul_of_nonneg_left hm (by linarith : (0 : ℤ) ≤ κ), mul_nonneg hg (by linarith : (0 : ℤ) ≤ κ)]
 
+/-- `λ ≤ V` -/
 theorem CE.lam_le (h : CE κ g E A D) : Lm κ g A.card D.card ≤ V κ g D.card := by
   obtain ⟨f, c, hfc⟩ := h.cov
   have key : ∀ j ∈ range (κ + 1 + 1), ∑ i ∈ A.filter (fun i => c i = j), wt κ E A D i (f i) ≤ V κ g D.card := by
@@ -322,6 +342,7 @@ theorem CE.lam_pos (h : CE κ g E A D) : (κ : ℤ) + 1 ≤ Lm κ g A.card D.car
 
 theorem CE.V_pos (h : CE κ g E A D) : (κ : ℤ) + 1 ≤ V κ g D.card := h.lam_pos.trans h.lam_le
 
+/-- deleting a row and a column leaves a graph with a covering -/
 theorem CE.fi_erase (h : CE κ g E A D) {x y : ℕ} (hx : x ∈ A) (hy : y ∈ D) : Fi E (A.erase x) (D.erase y) := by
   by_contra hc
   obtain ⟨Z, hZ, S, hS, hc, hE⟩ := hall hc
@@ -335,6 +356,7 @@ theorem CE.fi_erase (h : CE κ g E A D) {x y : ℕ} (hx : x ∈ A) (hy : y ∈ D
     (card_pos.mp (by omega)) hE
   omega
 
+/-- the weight of a pair that is not adjacent is at most `V` -/
 theorem CE.wt_le (h : CE κ g E A D) {x y : ℕ} (hx : x ∈ A) (hy : y ∈ D) (hE : ¬ E x y) :
     wt κ E A D x y ≤ V κ g D.card := by
   have := h.class_le (singleton_subset_iff.mpr hx) (singleton_subset_iff.mpr hy) (by simp)
@@ -344,6 +366,7 @@ theorem CE.wt_le (h : CE κ g E A D) {x y : ℕ} (hx : x ∈ A) (hy : y ∈ D) (
   rw [e2, e3] at this
   unfold wt; simpa using this
 
+/-- the weight of a pair that is not adjacent is at most `-g` or at least `λ` -/
 theorem CE.gap_nonadj (h : CE κ g E A D) {x y : ℕ} (hx : x ∈ A) (hy : y ∈ D) (hE : ¬ E x y) :
     wt κ E A D x y ≤ -g ∨ Lm κ g A.card D.card ≤ wt κ E A D x y := by
   have hfi := h.fi_erase hx hy
